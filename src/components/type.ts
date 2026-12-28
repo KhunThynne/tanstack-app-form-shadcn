@@ -7,8 +7,13 @@ export interface FormXdPropsField {
 export type LabelDescription = {
   label?: string | React.ReactNode;
   description?: string | React.ReactNode;
+  htmlFor?: string;
 };
-//  | React.ComponentProps<typeof FieldLabel>
+export type ValidateProps = {
+  validate?: string | React.ReactNode;
+  hidden?: boolean;
+};
+
 type WithChildren<T = unknown> = T & {
   children: React.ReactNode;
 };
@@ -17,10 +22,6 @@ export type NonEmptyString<T extends string> = T extends "" ? never : T;
 
 export type WithlDefaultProps = Partial<WithChildren> & {
   className?: string;
-};
-
-export type NextJSReactNodes<K extends string> = WithChildren & {
-  [P in NonEmptyString<K>]: React.ReactNode;
 };
 
 export type WithClassName<T = unknown> = T & {
@@ -33,9 +34,3 @@ export type WithClassNames<T extends string = string, Base = object> = Base &
   };
 
 export type DivProps = React.HTMLAttributes<HTMLDivElement>;
-
-export type ApiResponseBad = {
-  message: string;
-  code?: number;
-  details?: any;
-};

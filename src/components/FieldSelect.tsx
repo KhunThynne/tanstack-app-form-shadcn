@@ -1,20 +1,21 @@
-import { Field } from "@/shadcn/ui/field";
-import { useStore } from "@tanstack/react-form";
+import { useSelector } from "@tanstack/react-store";
 import { useFieldContext } from "../hooks";
-import FieldErrorI18nMessage from "./shared/FieldErrorI18nMessage";
-import { cn } from "@/shadcn/utils";
+import FieldErrorMessage from "./FieldErrorMessage";
 
+import type { LabelDescription, ValidateProps, WithClassNames } from "./type";
+import LabelAndDescriptionFieldForm from "./shared/LabelAndDescriptionFieldForm";
+import { cn } from "@haanharn/ui/cn";
+
+import { Field } from "@haanharn/ui/field";
 import {
+  Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
+  SelectLabel,
   SelectTrigger,
   SelectValue,
-  Select,
-  SelectLabel,
-  SelectGroup,
-} from "@/shadcn/ui/select";
-import type { LabelDescription, WithClassNames } from "./type";
-import LabelAndDescriptionFieldForm from "./shared/LabelAndDescriptionFieldForm";
+} from "@haanharn/ui/select";
 
 type Option = {
   label: string;
@@ -35,14 +36,16 @@ export interface SelectFieldProps {
 }
 
 type FieldSelectProps = LabelDescription &
-  React.ComponentProps<typeof Select> &
-  WithClassNames<
+  React.ComponentProps<typeof Select> & {
+    validate?: ValidateProps;
+  } & WithClassNames<
     "label" | "description" | "selectTriger" | "field" | "validate"
   > &
   SelectFieldProps;
 
 export default function FieldSelect({
   label,
+  validate,
   description,
   classNames,
   className,
@@ -51,7 +54,8 @@ export default function FieldSelect({
   ...select
 }: FieldSelectProps) {
   const field = useFieldContext<string>();
-  const errors = useStore(field.store, (state) => state.meta.errors);
+  const errors = useSelector(field.store, (state) => state.meta.errors);
+
   const isInvalid = errors.length > 0;
   const isGrouped = Array.isArray(options) && "items" in options[0];
   return (
@@ -60,6 +64,7 @@ export default function FieldSelect({
       className={cn(`flex flex-col gap-1.5`, className, classNames?.field)}
     >
       <LabelAndDescriptionFieldForm
+        htmlFor={field.name}
         required={select.required}
         label={label}
         description={description}
@@ -71,12 +76,28 @@ export default function FieldSelect({
         <Select
           name={field.name}
           value={field.state.value}
-          onValueChange={field.handleChange}
+          onValueChange={(details) => {
+            if (typeof details === "string") {
+              field.handleChange(details);
+              return;
+            }
+
+            if (details && typeof details === "object" && "value" in details) {
+              const selectedValue = Array.isArray(details.value)
+                ? details.value[0]
+                : (details.value as string);
+
+              if (selectedValue !== undefined) {
+                field.handleChange(selectedValue);
+              }
+            }
+          }}
           // disabled={isSubmitting}
 
           {...select}
         >
           <SelectTrigger
+            id={field.name}
             data-invalid={isInvalid}
             className={cn(
               `order-2 grow cursor-pointer`,
@@ -85,7 +106,7 @@ export default function FieldSelect({
           >
             <SelectValue placeholder={placeholder ?? "Select..."} />
           </SelectTrigger>
-          <SelectContent className="grow" align="start">
+          <SelectContent align="start">
             {isGrouped
               ? (options as OptionGroup[]).map((group, idx) => (
                   <SelectGroup key={idx}>
@@ -113,7 +134,10 @@ export default function FieldSelect({
           </SelectContent>
         </Select>
       </LabelAndDescriptionFieldForm>
-      <FieldErrorI18nMessage className={cn(`order-4`, classNames?.validate)} />
+      <FieldErrorMessage
+        className={cn(`order-4`, classNames?.validate)}
+        {...validate}
+      />
     </Field>
   );
 }
