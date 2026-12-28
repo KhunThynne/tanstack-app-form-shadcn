@@ -2,7 +2,7 @@ import { Fragment } from "react";
 
 import type { LabelDescription, WithClassNames } from "../type";
 import { FieldLabel, FieldDescription } from "@haanharn/ui/field";
-import { cn } from "../../../../utils";
+import { cn } from "@haanharn/ui/cn";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Asterisk } from "@hugeicons/core-free-icons";
 
